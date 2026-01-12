@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <title>Mësuesi AI – Shqip</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .kontejner {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    
+    .përshkrim {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    
+    .fjalë-zgjedhje {
+      margin-bottom: 30px;
+    }
+    
+    label {
+      display: block;
+      color: #333;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    
+    select {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #667eea;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    
+    .fjalë-aktuale {
+      background: #f0f0f0;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .butona {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .butoni-fol {
+      background: #667eea;
+      color: white;
+    }
+    
+    .butoni-fol:hover {
+      background: #5568d3;
+    }
+    
+    .butoni-degjo {
+      background: #764ba2;
+      color: white;
+    }
+    
+    .butoni-degjo:hover {
+      background: #6a3f96;
+    }
+    
+    #rezultati {
+      min-height: 40px;
+      margin-top: 20px;
+      font-size: 16px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #f9f9f9;
+      border: 2px solid #ddd;
+    }
+    
+    .sukses {
+      background: #d4edda;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    
+    .gabim {
+      background: #f8d7da;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+  </style>
+</head>
+<body>
+
+<div class="kontejner">
+  <h1>🤖 Mësuesi AI 🎤</h1>
+  <p class="përshkrim">Flet, dëgjon dhe korrigjon shqiptimin tuaj</p>
+
+  <div class="fjalë-zgjedhje">
+    <label for="kategorija">Zgjidh kategorinë:</label>
+    <select id="kategorija" onchange="ndryshoKategorine()">
+      <option value="biologjia">📚 Biologjia</option>
+      <option value="anatomia">💪 Anatomia</option>
+      <option value="shqipja">🔤 Gjuha Shqipe</option>
+    </select>
+  </div>
+
+  <label>Fjalë aktuale:</label>
+  <div class="fjalë-aktuale" id="fjalëAktuale">zemra</div>
+
+  <div class="butona">
+    <button class="butoni-fol" onclick="fol()">🔊 AI flet</button>
+    <button class="butoni-degjo" onclick="degjo()">🎤 Shqipto</button>
+  </div>
+
+  <p id="rezultati"></p>
+</div>
+
+<script>
+const fjalat = {
+  biologjia: ["zemra", "pulmoni", "mëlçia", "veshi", "zorra"],
+  anatomia: ["koka", "shpina", "këmba", "dora", "sqetulla"],
+  shqipja: ["lule", "mëlçi", "dimër", "pranverë", "veter"]
+};
+
+let kategoriaAktuale = "biologjia";
+let fjalaSakte = fjalat[kategoriaAktuale][0];
+
+// Ndryshim kategorije
+function ndryshoKategorine() {
+  kategoriaAktuale = document.getElementById("kategorija").value;
+  fjalaSakte = fjalat[kategoriaAktuale][0];
+  document.getElementById("fjalëAktuale").textContent = fjalaSakte;
+  document.getElementById("rezultati").textContent = "";
+  document.getElementById("rezultati").className = "";
+}
+
+// AI flet
+function fol() {
+  const zeri = new SpeechSynthesisUtterance(
+    "Përsërit fjalën: " + fjalaSakte
+  );
+  zeri.lang = "sq-AL";
+  zeri.rate = 0.9;
+  speechSynthesis.speak(zeri);
+}
+
+// AI dëgjon
+function degjo() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "sq-AL";
+  document.getElementById("rezultati").textContent = "🎤 Po dëgjon...";
+  document.getElementById("rezultati").className = "";
+  
+  recognition.start();
+
+  recognition.onresult = function(event) {
+    const eThene = event.results[0][0].transcript.toLowerCase();
+    kontrollo(eThene);
+  };
+  
+  recognition.onerror = function(event) {
+    document.getElementById("rezultati").textContent = "❌ Gabim në njohje zëri. Provo përsëri.";
+    document.getElementById("rezultati").className = "gabim";
+  };
+}
+
+// Kontrolli i shqiptimit
+function kontrollo(fjala) {
+  const rezultatiElement = document.getElementById("rezultati");
+  
+  if (fjala.includes(fjalaSakte)) {
+    rezultatiElement.innerText = "✅ Shumë mirë! Shqiptimi është i saktë!";
+    rezultatiElement.className = "sukses";
+    folMesazh("Shumë mirë! Bravo!");
+  } else {
+    rezultatiElement.innerText = "❌ Provo përsëri. Ti the: \"" + fjala + "\"";
+    rezultatiElement.className = "gabim";
+    folMesazh("Provo përsëri");
+  }
+}
+
+// AI jep feedback me zë
+function folMesazh(text) {
+  const zeri = new SpeechSynthesisUtterance(text);
+  zeri.lang = "sq-AL";
+  speechSynthesis.speak(zeri);
+}
+</script>
+
+</body>
+</html>
